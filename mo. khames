@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>3D Night City</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:black;
+}
+
+#title{
+position:absolute;
+top:20px;
+left:20px;
+color:white;
+font-size:24px;
+font-family:Arial;
+}
+
+#controls{
+position:absolute;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+}
+
+button{
+width:70px;
+height:70px;
+font-size:20px;
+margin:5px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="title">3D City</div>
+
+<div id="controls">
+<br>
+<button onclick="forward()">↑</button><br>
+<button onclick="left()">←</button>
+<button onclick="back()">↓</button>
+<button onclick="right()">→</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000010);
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+2000
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+camera.position.set(0,20,50);
+
+const light = new THREE.AmbientLight(0xffffff,0.7);
+scene.add(light);
+
+const moon = new THREE.DirectionalLight(0x8899ff,1);
+moon.position.set(100,200,100);
+scene.add(moon);
+
+const groundGeo = new THREE.PlaneGeometry(2000,2000);
+const groundMat = new THREE.MeshStandardMaterial({color:0x050505});
+const ground = new THREE.Mesh(groundGeo,groundMat);
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+const roadGeo = new THREE.PlaneGeometry(2000,50);
+const roadMat = new THREE.MeshStandardMaterial({color:0x222222});
+const road = new THREE.Mesh(roadGeo,roadMat);
+road.rotation.x = -Math.PI/2;
+road.position.y = 0.1;
+scene.add(road);
+
+function createBuilding(x,z){
+
+const height = Math.random()*80+20;
+
+const geo = new THREE.BoxGeometry(15,height,15);
+
+const mat = new THREE.MeshStandardMaterial({
+color:0x111111,
+emissive:0xffffaa,
+emissiveIntensity:Math.random()*0.5
+});
+
+const building = new THREE.Mesh(geo,mat);
+
+building.position.set(x,height/2,z);
+
+scene.add(building);
+
+}
+
+for(let i=-500;i<500;i+=30){
+for(let j=-500;j<500;j+=30){
+
+if(Math.random()>0.5){
+createBuilding(i,j);
+}
+
+}
+}
+
+const carGeo = new THREE.BoxGeometry(10,5,5);
+const carMat = new THREE.MeshStandardMaterial({color:0xff0000});
+const car = new THREE.Mesh(carGeo,carMat);
+
+car.position.set(-100,3,0);
+scene.add(car);
+
+function forward(){
+camera.position.z -= 10;
+}
+
+function back(){
+camera.position.z += 10;
+}
+
+function left(){
+camera.position.x -= 10;
+}
+
+function right(){
+camera.position.x += 10;
+}
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+car.position.x += 1;
+
+if(car.position.x > 100){
+car.position.x = -100;
+}
+
+renderer.render(scene,camera);
+
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
